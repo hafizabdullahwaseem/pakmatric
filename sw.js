@@ -2,9 +2,9 @@
    build.py fills in VERSION (changes with every build) and FILES (the 8 subject pages + icons).
    Strategy: show the saved copy at once (fast, offline), fetch a fresh copy in the
    background; a new build is used from the next visit. Old caches are deleted. */
-const VERSION = '52eca9bedc';
+const VERSION = '9f93417b4e';
 const CACHE = 'quizmaster-' + VERSION;
-const FILES = ["./computer-science.html", "./pakistan-studies.html", "./mathematics.html", "./physics.html", "./chemistry.html", "./english.html", "./urdu.html", "./tarjuma-tul-quran.html", "./about.html", "./apple-touch-icon.png", "./favicon.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./index.html", "./manifest.webmanifest", "./privacy.html", "./sitemap.xml", "./terms.html"];
+const FILES = ["./computer-science.html", "./pakistan-studies.html", "./mathematics.html", "./physics.html", "./chemistry.html", "./english.html", "./urdu.html", "./tarjuma-tul-quran.html", "./about.html", "./apple-touch-icon.png", "./cover-chemistry.webp", "./cover-computer-science.webp", "./cover-mathematics.webp", "./cover-pakistan-studies.webp", "./cover-physics.webp", "./cover-tarjuma-tul-quran.webp", "./cover-urdu.webp", "./favicon.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./index.html", "./manifest.webmanifest", "./privacy.html", "./sitemap.xml", "./terms.html"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
