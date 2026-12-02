@@ -1889,6 +1889,22 @@ img, svg, video { max-width: 100%; }
   #bnav button { flex-direction: row; gap: 7px; min-height: 40px; font-size: 12px; }
   #bnav .ic { width: 19px; height: 19px; }
 }
+
+/* PakMatric brand on the banner (public edition only): the logo sits big and faint behind the text,
+   with a soft green-gold glow. Subject colours stay; the logo file is icon-512.png next to the pages. */
+#heroBanner::before {
+  content: ''; position: absolute; left: -36px; top: 50%; width: 300px; height: 300px; transform: translateY(-50%);
+  background: url('icon-512.png') center / contain no-repeat; opacity: .17; filter: saturate(1.1);
+  pointer-events: none;
+}
+#heroBanner::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 8% 50%, rgba(34,197,94,.16), transparent 55%),
+              radial-gradient(ellipse at 100% 0%, rgba(252,211,77,.07), transparent 45%);
+}
+#bannerCnt { z-index: 3; }
+[data-theme="light"] #heroBanner::before { opacity: .22; }
+@media (max-width: 520px) { #heroBanner::before { left: -60px; width: 240px; height: 240px; opacity: .15; } }
 </style>
 <!-- public edition only (build.py puts this before </head>): install as an app, share preview, offline.
      Chemistry chemistry = this page's subject · https://hafizabdullahwaseem.github.io/pakmatric/ PakMatric Class 10 · BISE Lahore · Free MCQs = editions/public/edition.json -->

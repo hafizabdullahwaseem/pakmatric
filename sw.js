@@ -2,7 +2,7 @@
    build.py fills in VERSION (changes with every build) and FILES (the 8 subject pages + icons).
    Strategy: show the saved copy at once (fast, offline), fetch a fresh copy in the
    background; a new build is used from the next visit. Old caches are deleted. */
-const VERSION = '35bf9457c1';
+const VERSION = '1826ca9a20';
 const CACHE = 'quizmaster-' + VERSION;
 const FILES = ["./computer-science.html", "./pakistan-studies.html", "./mathematics.html", "./physics.html", "./chemistry.html", "./english.html", "./urdu.html", "./tarjuma-tul-quran.html", "./404.html", "./about.html", "./apple-touch-icon.png", "./favicon.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./index.html", "./manifest.webmanifest", "./og-image.jpg", "./privacy.html", "./robots.txt", "./terms.html"];
 
