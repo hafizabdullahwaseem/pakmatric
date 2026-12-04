@@ -1916,6 +1916,12 @@ img, svg, video { max-width: 100%; }
 /* picture options: the text ("Diagram A") stays for screen readers, search and review, but is not shown twice */
 .opt .ot.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* narrow phones: keep the top bar inside the screen (subject name shortens) */
+@media (max-width:420px){
+  #hdr{gap:4px}
+  #hName{max-width:min(110px,26vw)!important}
+}
+
 /* PakMatric brand on the banner (public edition only): the logo sits big and faint behind the text,
    with a soft green-gold glow. Subject colours stay; the logo file is icon-512.png next to the pages. */
 #heroBanner::before {
