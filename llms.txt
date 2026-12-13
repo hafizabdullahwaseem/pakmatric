@@ -1,6 +1,6 @@
 # PakMatric (پاک میٹرک)
 
-> PakMatric is a free MCQ practice website for Class 10 (Matric) students of BISE Lahore, Punjab, Pakistan. 5,481 MCQs in 8 subjects, chapter-wise practice and board-style papers, Revised Smart Syllabus 2026-27. Works offline, no sign-up.
+> PakMatric is a free MCQ practice website for Class 10 (Matric) students of BISE Lahore, Punjab, Pakistan. 5,626 MCQs in 8 subjects, chapter-wise practice and board-style papers, Revised Smart Syllabus 2026-27. Works offline, no sign-up.
 
 ## Subjects
 - [Computer Science MCQs](https://hafizabdullahwaseem.github.io/pakmatric/computer-science.html): 576 MCQs, Class 10, BISE Lahore
@@ -10,7 +10,7 @@
 - [Chemistry MCQs](https://hafizabdullahwaseem.github.io/pakmatric/chemistry.html): 544 MCQs, Class 10, BISE Lahore
 - [English MCQs](https://hafizabdullahwaseem.github.io/pakmatric/english.html): 960 MCQs, Class 10, BISE Lahore
 - [Urdu MCQs](https://hafizabdullahwaseem.github.io/pakmatric/urdu.html): 761 MCQs, Class 10, BISE Lahore
-- [Tarjuma tul Quran MCQs](https://hafizabdullahwaseem.github.io/pakmatric/tarjuma-tul-quran.html): 329 MCQs, Class 10, BISE Lahore
+- [Tarjuma tul Quran MCQs](https://hafizabdullahwaseem.github.io/pakmatric/tarjuma-tul-quran.html): 474 MCQs, Class 10, BISE Lahore
 
 ## About
 - [Home](https://hafizabdullahwaseem.github.io/pakmatric/): overview of all subjects
