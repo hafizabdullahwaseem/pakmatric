@@ -3102,8 +3102,49 @@ const FR_RE = new RegExp(String.raw`(?<![\w)\]/.²³⁴])(${FR_NUM})/(${FR_NUM})
 const frac = (n, d) => `${n}${d}`;
 const unParen = x => (/^\([^()]*\)$/.test(x) ? x.slice(1, -1) : x);
 const VULGAR = { '½': ['1', '2'], '¼': ['1', '4'], '¾': ['3', '4'] };
-const markFrac = html => (SITE.slug !== 'mathematics' ? html : html
-  .replace(FR_RE, (m, n, d) => (/^[a-zA-Z]+$/.test(n) && /^[a-zA-Z]+$/.test(d) && (n.length > 1 || d.length > 1) ? m : frac(unParen(n), unParen(d))))
+const FR_ATOM = c => /[A-Za-z0-9√πα-ωΔ²³⁴¹⁻′ˣⁿᵗ]/.test(c);
+/** Index of the bracket that closes (or opens, backwards) the one at i; -1 when unbalanced. */
+const matchParen = (s, i, dir) => {
+  for (let d = 0, k = i; k >= 0 && k < s.length; k += dir) {
+    if (s[k] === (dir > 0 ? '(' : ')')) d++;
+    else if (s[k] === (dir > 0 ? ')' : '(') && --d === 0) return k;
+  }
+  return -1;
+};
+/** Turn every "num/den" into a fraction; num and den may be words, numbers or products like x(x − 5), (a + b)(a − b), f(x). */
+function fracScan(s) {
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== '/') { out += s[i]; continue; }
+    // numerator: walk left over atoms and bracket groups
+    let a = out.length;
+    for (;;) {
+      const c = out[a - 1];
+      if (c === ')') { const o = matchParen(out, a - 1, -1); if (o < 0) break; a = o; }
+      else if (c && FR_ATOM(c)) a--;
+      else if (c === '.' && /\d/.test(out[a - 2] || '') && /\d/.test(s[i + 1] || '')) a--;
+      else break;
+    }
+    // denominator: walk right
+    let e = i + 1;
+    for (;;) {
+      const c = s[e];
+      if (c === '(') { const k = matchParen(s, e, 1); if (k < 0) break; e = k + 1; }
+      else if (c && FR_ATOM(c)) e++;
+      else if (c === '.' && /\d/.test(s[e - 1] || '') && /\d/.test(s[e + 1] || '')) e++;
+      else break;
+    }
+    let n = out.slice(a), d = s.slice(i + 1, e);
+    const nOk = n && !/[\uE000-\uE002]$/.test(n), word = x => /^[A-Za-z]+$/.test(x);
+    if (!nOk || !d || (word(n) && word(d) && (n.length > 1 || d.length > 1))) { out += '/'; continue; }
+    const strip = x => (x[0] === '(' && matchParen(x, 0, 1) === x.length - 1 ? x.slice(1, -1) : x);
+    out = out.slice(0, a) + frac(fracScan(strip(n)), fracScan(strip(d)));
+    i = e - 1;
+  }
+  return out;
+}
+const markFrac = html => (SITE.slug !== 'mathematics' ? html : fracScan(html
+  .replace(/\^\(([^()]+)\)/g, '<sup>$1</sup>').replace(/\^([A-Za-z0-9−]+)/g, '<sup>$1</sup>'))
   .replace(/[½¼¾]/g, c => frac(VULGAR[c][0], VULGAR[c][1])));
 /**
  * Maths books only: matrices written as "[1 2 ; 3 4]" (rows separated by ;) and determinants "|a b ; c d|" are drawn as
@@ -4486,7 +4527,7 @@ function showAnswered(animate) {
 /* ── Explanations: one step per line, formulas kept left-to-right ──────────── */
 
 const UR_LETTER = /[\u0621-\u063F\u0641-\u064A\u0671-\u06D3]/;                      // Urdu/Arabic letters (not ۔ ، ؟ or digits)
-const FM_CH = "\uE200-\uE3FFA-Za-z0-9√π∠△θ°²³¹⁴⁵⁶⁷⁸⁹⁰⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉½¼¾∞∑∫∈∪∩⊂⊆∅≈≡≠≤≥±×÷·−–+=<>/^_|%(){}\\[\\]′″ΔαβγλμσωφΩ→⇒∴∵∥⊥∼'";
+const FM_CH = "\uE200-\uE3FF\u0300-\u036FΣA-Za-z0-9√π∠△θ°²³¹⁴⁵⁶⁷⁸⁹⁰⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉½¼¾∞∑∫∈∪∩⊂⊆∅≈≡≠≤≥±×÷·−–+=<>/^_|%(){}\\[\\]′″ΔαβγλμσωφΩ→⇒∴∵∥⊥∼'";
 const FM_RUN = new RegExp(`[${FM_CH}](?:[${FM_CH}\\s.,:]*[${FM_CH}])?`, 'g');
 const ABBR = /(?:\b(?:e\.g|i\.e|etc|vs|fig|no|dr|mr|mrs|st|approx|eq)|\b[A-Z])\.$/i;
 
