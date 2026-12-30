@@ -2450,8 +2450,26 @@ img, svg, video { max-width: 100%; }
 <meta name="twitter:card" content="summary_large_image"/>
 <script>
   // Offline app: only on a real website (https or localhost), not when the file is opened from the phone/computer.
+  // Updates: the page checks for a new version on every open and whenever the app comes back to the screen; when one
+  // is ready a bar "New version ready · Update" appears (one tap reloads into the new version).
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const hadSW = !!navigator.serviceWorker.controller;
+    let shown = false;
+    const bar = () => {
+      if (shown) return; shown = true;
+      const d = document.createElement('div');
+      d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#0f766e;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)';
+      d.innerHTML = '<span>New version ready · نیا ورژن تیار ہے</span><button style="background:#fff;color:#0f766e;border:0;border-radius:9px;padding:8px 14px;font:700 14px system-ui,sans-serif">Update · اپڈیٹ</button>';
+      d.querySelector('button').onclick = () => location.reload();
+      document.body.appendChild(d);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) bar(); });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {}));
   }
 </script>
 
