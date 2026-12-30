@@ -1383,6 +1383,15 @@ select.inp { cursor:pointer; }
 .exp-fm + .exp-fm { margin-top:3px; }
 .exp-fm.ur { direction:rtl; text-align:right; font-family:inherit; font-size:15px; background:rgba(var(--c1r),.05); }
 
+/* Matrices and determinants (Maths): real brackets / bars around a grid */
+.mx { display:inline-flex; align-items:stretch; vertical-align:middle; margin:0 .25em; direction:ltr; unicode-bidi:isolate; line-height:1.25; text-align:center; font-variant-numeric:tabular-nums; }
+.mxg { display:inline-grid; column-gap:.9em; row-gap:.2em; padding:.15em .35em; align-items:center; justify-items:center; }
+.mxb { width:.4em; border:1.6px solid currentColor; border-right:0; border-radius:1px; }
+.mxb.r { border-right:1.6px solid currentColor; border-left:0; }
+.mx.det .mxb { width:0; border-top:0; border-bottom:0; border-radius:0; margin:0 .05em; }
+.mx.det .mxb.r { border-left:0; }
+.exp-fm .mx { font-size:1.05em; }
+
 /* ═══════════════════════════════════════════════════════════
    06-dashboard.css
    Dashboard: chapter cards, top banner, subject icons, the 8 book cards, topic list, Quranic word font.
@@ -3109,11 +3118,52 @@ const VULGAR = { '½': ['1', '2'], '¼': ['1', '4'], '¾': ['3', '4'] };
 const markFrac = html => (SITE.slug !== 'mathematics' ? html : html
   .replace(FR_RE, (m, n, d) => (/^[a-zA-Z]+$/.test(n) && /^[a-zA-Z]+$/.test(d) && (n.length > 1 || d.length > 1) ? m : frac(unParen(n), unParen(d))))
   .replace(/[½¼¾]/g, c => frac(VULGAR[c][0], VULGAR[c][1])));
-const showFrac = html => html
+/**
+ * Maths books only: matrices written as "[1 2 ; 3 4]" (rows separated by ;) and determinants "|a b ; c d|" are drawn as
+ * real matrices: tall brackets (or bars) around a grid. They become private placeholder characters first (so no later
+ * step can split them at the ";"), and showFrac() turns the placeholders into the final HTML.
+ */
+const MATS = [], MAT_IDX = new Map();
+const matCells = row => {
+  let t = row.trim().split(/\s{2,}/);
+  if (t.length < 2) {                                   // single spaces: join "a + 2", "x − y" back into one entry
+    const isOp = x => /^[+−\-×·\/^]$/.test(x), out = [];
+    let join = false;
+    for (const x of row.trim().split(/\s+/)) {
+      if (out.length && (join || isOp(x))) out[out.length - 1] += ' ' + x;
+      else out.push(x);
+      join = isOp(x);
+    }
+    t = out;
+  }
+  return t.filter(Boolean);
+};
+const matHTML = (body, bars) => {
+  const rows = body.split(';').map(matCells).filter(r => r.length);
+  if (!rows.length) return null;
+  const n = Math.max(...rows.map(r => r.length));
+  const cells = rows.map(r => Array.from({ length: n }, (_, i) => `<span>${showFrac(markFrac(h(r[i] || '')))}</span>`).join('')).join('');
+  return `<span class="mx${bars ? ' det' : ''}"><span class="mxb"></span><span class="mxg" style="grid-template-columns:repeat(${n},auto)">${cells}</span><span class="mxb r"></span></span>`;
+};
+const matPut = html => {
+  if (!html) return null;
+  let i = MAT_IDX.get(html);
+  if (i === undefined) { i = MATS.push(html) - 1; MAT_IDX.set(html, i); }
+  return i < 65536 ? String.fromCharCode(0xE200 + (i >> 8), 0xE300 + (i & 255)) : null;
+};
+const MAT_NUM = String.raw`[−\-]?\d+(?:\.\d+)?`;
+const matMark = text => (SITE.slug !== 'mathematics' ? text : String(text)
+  .replace(/\|\s*\[?([^|\[\]]*;[^|\[\]]*?)\]?\s*\|/g, (m, b) => (/[=<>]/.test(b) ? m : matPut(matHTML(b, true)) || m))                   // |a b ; c d|  and  |[a b ; c d]|
+  .replace(/\[([^\[\]|]*;[^\[\]|]*)\]/g, (m, b) => (/[=<>]/.test(b) ? m : matPut(matHTML(b, false)) || m))                              // [a b ; c d]  [3 ; 4]
+  .replace(/\[(\s*[^\s\[\],;|]+(?:\s+[^\s\[\],;|]+)+\s*)\]/g, (m, b) => (/\d|[a-z]/i.test(b) ? matPut(matHTML(b, false)) || m : m)) // [3 5 0]
+  .replace(new RegExp(String.raw`\[(${MAT_NUM})\]`, 'g'), (m, b) => matPut(matHTML(b, false)) || m));               // [32]
+const matShow = html => html.replace(/[\uE200-\uE2FF][\uE300-\uE3FF]/g, m => MATS[((m.charCodeAt(0) - 0xE200) << 8) | (m.charCodeAt(1) - 0xE300)] || '');
+
+const showFrac = html => matShow(html)
   .replace(//g, '<span class="frac"><span class="fn">').replace(//g, '</span><span class="fd">').replace(//g, '</span></span>');
 const mathFrac = html => showFrac(markFrac(html));
 
-const rt = text => showFrac(markFrac(h(text))
+const rt = text => showFrac(markFrac(h(matMark(text)))
   .replace(LTR_RUN, run => (/\d|[A-Za-z]/.test(run) ? `<bdi dir="ltr">${run}</bdi>` : run))
   .replace(WORD, word => ((word.match(HARAKAT) || []).length >= 2 ? `<span class="arw" lang="ar">${word}</span>` : word)));
 
@@ -4449,7 +4499,7 @@ function showAnswered(animate) {
 /* ── Explanations: one step per line, formulas kept left-to-right ──────────── */
 
 const UR_LETTER = /[\u0621-\u063F\u0641-\u064A\u0671-\u06D3]/;                      // Urdu/Arabic letters (not ۔ ، ؟ or digits)
-const FM_CH = "A-Za-z0-9√π∠△θ°²³¹⁴⁵⁶⁷⁸⁹⁰⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉½¼¾∞∑∫∈∪∩⊂⊆∅≈≡≠≤≥±×÷·−–+=<>/^_|%(){}\\[\\]′″ΔαβγλμσωφΩ→⇒∴∵∥⊥∼'";
+const FM_CH = "\uE200-\uE3FFA-Za-z0-9√π∠△θ°²³¹⁴⁵⁶⁷⁸⁹⁰⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉½¼¾∞∑∫∈∪∩⊂⊆∅≈≡≠≤≥±×÷·−–+=<>/^_|%(){}\\[\\]′″ΔαβγλμσωφΩ→⇒∴∵∥⊥∼'";
 const FM_RUN = new RegExp(`[${FM_CH}](?:[${FM_CH}\\s.,:]*[${FM_CH}])?`, 'g');
 const ABBR = /(?:\b(?:e\.g|i\.e|etc|vs|fig|no|dr|mr|mrs|st|approx|eq)|\b[A-Z])\.$/i;
 
@@ -4483,6 +4533,7 @@ function stepParts(step) {
 
 /** Text → safe HTML; in right-to-left lines every maths/Latin run is isolated and kept left-to-right. */
 function expText(text, rtl) {
+  text = matMark(text);
   const plain = t => h(t).replace(WORD, w => ((w.match(HARAKAT) || []).length >= 2 ? `<span class="arw" lang="ar">${w}</span>` : w));
   let html = '', last = 0, m;
   FM_RUN.lastIndex = 0;
@@ -4497,7 +4548,7 @@ const normExp = t => String(t || '').replace(/[\s۔.،,]/g, '');
 
 /** Explanation blocks in the right direction: English first, Urdu second (dropped if it only repeats a formula). */
 const expsHTML = (q, style = '') => {
-  const lines = qExps(q).filter((e, i, a) => i === 0 || UR_LETTER.test(e) || normExp(e) !== normExp(a[0]));
+  const lines = qExps(q).map(matMark).filter((e, i, a) => i === 0 || UR_LETTER.test(e) || normExp(e) !== normExp(a[0]));
   return lines.map(e => {
     const rtl = UR_LETTER.test(e), cls = rtl ? 'ur' : '', dir = rtl ? 'dir="rtl"' : '';
     const sty = style ? ` style="${style}"` : '';
